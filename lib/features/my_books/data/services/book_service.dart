@@ -7,9 +7,7 @@ import '../models/book_upload_model.dart';
 class BookService {
   final SupabaseClient _supabase;
 
-  const BookService({
-    required SupabaseClient supabase,
-  }) : _supabase = supabase;
+  const BookService({required SupabaseClient supabase}) : _supabase = supabase;
 
   Future<String> createBook(BookUploadModel book) async {
     final Object? response = await _supabase.rpc(
@@ -63,18 +61,18 @@ class BookService {
           _ => throw Exception("Unsupported image format."),
         };
 
-        final String fileName = '${DateTime.now().microsecondsSinceEpoch}_$index.$extension';
+        final String fileName =
+            '${DateTime.now().microsecondsSinceEpoch}_$index.$extension';
         final String storagePath = '$authUserId/$userBookId/$fileName';
         final Uint8List bytes = await photo.readAsBytes();
 
-        await _supabase.storage.from('book-photos').uploadBinary(
-          storagePath,
-          bytes,
-          fileOptions: FileOptions(
-            contentType: contentType,
-            upsert: false,
-          ),
-        );
+        await _supabase.storage
+            .from('book-photos')
+            .uploadBinary(
+              storagePath,
+              bytes,
+              fileOptions: FileOptions(contentType: contentType, upsert: false),
+            );
 
         uploadedPaths.add(storagePath);
 
@@ -85,18 +83,12 @@ class BookService {
         });
       }
 
-      await _supabase
-          .from('user_book_photos')
-          .insert(photoRecords);
-
+      await _supabase.from('user_book_photos').insert(photoRecords);
     } catch (error) {
       if (uploadedPaths.isNotEmpty) {
         try {
-          await _supabase.storage
-              .from('book-photos')
-              .remove(uploadedPaths);
+          await _supabase.storage.from('book-photos').remove(uploadedPaths);
         } catch (cleanupError) {
-          // Keep the original upload exception.
         }
       }
 
@@ -104,4 +96,73 @@ class BookService {
     }
   }
 
+  Future<List<Map<String, dynamic>>> getMyBooks() async {
+    final User? currentUser = _supabase.auth.currentUser;
+
+    if (currentUser == null) {
+      throw StateError("User is not authenticated.");
+    }
+
+    final List<Map<String, dynamic>> response = await _supabase
+        .from('user_books')
+        .select('''
+        id,
+        created_at,
+        books (
+          id,
+          title,
+          author,
+          category_id,
+          publisher,
+          edition,
+          description
+        ),
+        user_book_photos (
+          storage_path,
+          sort_order
+        ),
+        listings!listings_user_book_id_fkey (
+          price,
+          listing_type,
+          status
+        )
+      ''')
+        .order('created_at', ascending: false);
+
+    return Future.wait(
+      response.map((Map<String, dynamic> row) async {
+        final Map<String, dynamic> result = Map<String, dynamic>.from(row);
+
+        final List<dynamic> photos =
+            row['user_book_photos'] as List<dynamic>? ?? <dynamic>[];
+
+        if (photos.isEmpty) return result;
+
+        final List<Map<String, dynamic>> sortedPhotos =
+            photos
+                .map((dynamic photo) => Map<String, dynamic>.from(photo as Map))
+                .toList()
+              ..sort(
+                (Map<String, dynamic> a, Map<String, dynamic> b) =>
+                    (a['sort_order'] as int? ?? 0).compareTo(
+                      b['sort_order'] as int? ?? 0,
+                    ),
+              );
+
+        final String storagePath = sortedPhotos.first['storage_path'] as String;
+
+        try {
+          final String signedUrl = await _supabase.storage
+              .from('book-photos')
+              .createSignedUrl(storagePath, 3600);
+
+          result['cover_signed_url'] = signedUrl;
+        } catch (error) {
+          result['cover_signed_url'] = null;
+        }
+
+        return result;
+      }),
+    );
+  }
 }
