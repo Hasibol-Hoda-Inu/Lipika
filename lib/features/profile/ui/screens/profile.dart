@@ -13,19 +13,20 @@ class Profile extends StatefulWidget {
 }
 
 class _ProfileState extends State<Profile> {
-
   final List<IconData> _icons = [
     Icons.person,
     Icons.edit,
     Icons.settings,
     Icons.privacy_tip,
-    Icons.swap_horiz_outlined
+    Icons.description,
+    Icons.swap_horiz_outlined,
   ];
   final List<String> _titles = [
     "Personal Details",
     "Address",
     "Account Settings",
     "Privacy Policy",
+    "Terms & Conditions",
     "Return & Exchange Policy",
   ];
 
@@ -35,26 +36,19 @@ class _ProfileState extends State<Profile> {
   void initState() {
     super.initState();
     _methods = [
-      _onTapPDScreen
-,
-      _onTapAddressScreen
-,
-      _onTapAccountSettingsScreen
-,
-      _onTapPrivacyPolicyScreen
-,
-      _onTapReturnExchangeScreen
-,
+      _onTapPDScreen,
+      _onTapAddressScreen,
+      _onTapAccountSettingsScreen,
+      _onTapPrivacyPolicyScreen,
+      _onTapTermsNConditionsScreen,
+      _onTapReturnExchangeScreen,
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Profile"),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text("Profile"), centerTitle: true),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
         child: SingleChildScrollView(
@@ -65,31 +59,33 @@ class _ProfileState extends State<Profile> {
               Row(
                 spacing: 10,
                 children: [
-                  Image.asset(AssetsPath.avatar, width: 32,),
+                  Image.asset(AssetsPath.avatar, width: 32),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("Name",
-                        style: Theme.of(context).textTheme.titleMedium!.copyWith(fontSize: 20),),
+                      Text(
+                        "Name",
+                        style: Theme.of(context).textTheme.titleMedium!
+                            .copyWith(fontSize: 20),
+                      ),
                       const Text("About text"),
                     ],
-                  )
+                  ),
                 ],
               ),
-              Text("Account", style: Theme.of(context).textTheme.titleLarge,),
+              Text("Account", style: Theme.of(context).textTheme.titleLarge),
               ListView.separated(
                 shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemBuilder: (context, index)=> ListTile(
-                    onTap: _methods.elementAt(index),
-                    leading: Icon(_icons.elementAt(index)),
-                    title: Text(_titles[index]),
-                    trailing: const Icon(Icons.arrow_forward_ios_rounded),
-                  ),
-                  separatorBuilder: (context, index)=> const Divider(
-                    color: AppColors.borderColor,
-                  ),
-                  itemCount: 5,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) => ListTile(
+                  onTap: _methods[index],
+                  leading: Icon(_icons[index]),
+                  title: Text(_titles[index]),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded),
+                ),
+                separatorBuilder: (context, index) =>
+                    const Divider(color: AppColors.borderColor),
+                itemCount: _titles.length,
               ),
             ],
           ),
@@ -98,24 +94,27 @@ class _ProfileState extends State<Profile> {
     );
   }
 
-  void _onTapPDScreen
-(){
+  void _onTapPDScreen() {
     GoRouter.of(context).pushNamed(AppRouteConst.profileDetailsRouteName);
   }
-  void _onTapAddressScreen
-(){
+
+  void _onTapAddressScreen() {
     GoRouter.of(context).pushNamed(AppRouteConst.profileDetailsRouteName);
   }
-  void _onTapAccountSettingsScreen
-(){
+
+  void _onTapAccountSettingsScreen() {
     GoRouter.of(context).pushNamed(AppRouteConst.accountSettingsRouteName);
   }
-  void _onTapPrivacyPolicyScreen
-(){
+
+  void _onTapPrivacyPolicyScreen() {
     GoRouter.of(context).pushNamed(AppRouteConst.privacyPolicyRouteName);
   }
-  void _onTapReturnExchangeScreen
-(){
+
+  void _onTapTermsNConditionsScreen() {
+    context.pushNamed(AppRouteConst.termsNConditionsRouteName);
+  }
+
+  void _onTapReturnExchangeScreen() {
     GoRouter.of(context).pushNamed(AppRouteConst.returnPolicyRouteName);
   }
 }

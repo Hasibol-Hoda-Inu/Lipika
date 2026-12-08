@@ -20,6 +20,7 @@ import '../../features/auth/ui/controllers/auth_session_controller.dart';
 import '../../features/checkout_funnel/ui/screens/cart.dart';
 import '../../features/common/ui/screens/main_bottom_nav_screen.dart';
 import '../../features/profile/ui/screens/return_policy.dart';
+import '../../features/profile/ui/screens/terms_and_conditions.dart';
 import 'app_route_const.dart';
 
 GoRouter createAppRouter(AuthSessionController authSession) {
@@ -192,6 +193,12 @@ GoRouter createAppRouter(AuthSessionController authSession) {
         path: "/privacyPolicy",
         pageBuilder: (context, state) =>
             const MaterialPage(child: PrivacyPolicy()),
+      ),
+      GoRoute(
+        name: AppRouteConst.termsNConditionsRouteName,
+        path: "/termsNConditions",
+        pageBuilder: (context, state) =>
+            const MaterialPage(child: TermsAndConditions()),
       ),
       GoRoute(
         name: AppRouteConst.returnPolicyRouteName,
